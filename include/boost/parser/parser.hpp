@@ -3548,7 +3548,7 @@ namespace boost { namespace parser {
             };
             detail::skip(first, last, skip, flags);
 
-            std::apply([&try_parser](auto&&... args) {
+            detail::hl::apply([&try_parser](auto&&... args) {
                 ((try_parser(args)), ...);
             }, parsers_);
 
@@ -4608,7 +4608,7 @@ namespace boost { namespace parser {
 
             auto const parsers_and_indices =
                 detail::hl::zip(parsers_, indices, merged, backtracking{});
-            std::apply([&use_parser](auto&&... args) {
+            detail::hl::apply([&use_parser](auto&&... args) {
                 ((use_parser(args)), ...);
             }, parsers_and_indices);
         }

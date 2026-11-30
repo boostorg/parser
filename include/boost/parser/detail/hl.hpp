@@ -70,17 +70,17 @@ namespace boost { namespace parser { namespace detail::hl {
     template<
         typename F,
         typename Tuple,
-        typename Enable = std::enable_if_t<detail::is_tuple<
-            std::remove_cv_t<std::remove_reference_t<Tuple>>>{}>>
+        typename BareTuple = detail::remove_cv_ref_t<Tuple>,
+        typename Enable = std::enable_if_t<detail::is_tuple<BareTuple>{}>>
     constexpr auto apply(F && f, Tuple && t) -> decltype(hl::apply_impl(
         (F &&) f,
         (Tuple &&) t,
-        std::make_integer_sequence<std::size_t, tuple_size_<Tuple>>{}))
+        std::make_integer_sequence<std::size_t, tuple_size_<BareTuple>>{}))
     {
         return hl::apply_impl(
             (F &&) f,
             (Tuple &&) t,
-            std::make_integer_sequence<std::size_t, tuple_size_<Tuple>>{});
+            std::make_integer_sequence<std::size_t, tuple_size_<BareTuple>>{});
     }
 
 

@@ -863,6 +863,21 @@ void github_issue_327()
 #endif
 }
 
+void github_issue_336()
+{
+    namespace bp = boost::parser;
+    bp::symbols<int> const symbols = {{"c", 8}};
+    auto const add_symbol = [&symbols](auto & ctx) {
+        using namespace bp::literals;
+        char const name[] = {bp::get(_attr(ctx), 0_c), '\0'};
+        symbols.insert(ctx, name, bp::get(_attr(ctx), 1_c));
+    };
+    auto const parser =
+        symbols | ((bp::char_ >> bp::int_)[add_symbol] >> symbols);
+    BOOST_TEST(bp::parse("c", parser, bp::ws) == 8);
+    BOOST_TEST(bp::parse("X 9 X", parser, bp::ws) == 9);
+    BOOST_TEST(!bp::parse("X", symbols));
+}
 
 int main()
 {
@@ -885,5 +900,6 @@ int main()
     github_issue_312();
     github_issue_317();
     github_issue_327();
+    github_issue_336();
     return boost::report_errors();
 }

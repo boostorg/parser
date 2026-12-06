@@ -222,10 +222,13 @@ namespace boost { namespace parser {
             1;
 
         template<typename T>
-        constexpr int tuple_size_ = -1;
+        constexpr int tuple_size_impl = -1;
 
         template<typename... Elems>
-        constexpr int tuple_size_<tuple<Elems...>> = sizeof...(Elems);
+        constexpr int tuple_size_impl<tuple<Elems...>> = sizeof...(Elems);
+
+        template<typename T>
+        constexpr int tuple_size_ = tuple_size_impl<remove_cv_ref_t<T>>;
 
         template<typename T, typename Tuple, int... Is>
         auto assign_tuple_to_aggregate(

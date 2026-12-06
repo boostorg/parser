@@ -879,6 +879,14 @@ void github_issue_336()
     BOOST_TEST(!bp::parse("X", symbols));
 }
 
+void github_issue_338()
+{
+    namespace bp = boost::parser;
+    auto f = [](auto &) { return 0; };
+    auto parser = !bp::switch_(f)(0, bp::lit('x')) >> bp::char_;
+    (void)parser;
+}
+
 int main()
 {
     github_issue_36();
@@ -901,5 +909,6 @@ int main()
     github_issue_317();
     github_issue_327();
     github_issue_336();
+    github_issue_338();
     return boost::report_errors();
 }

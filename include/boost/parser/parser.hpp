@@ -7019,7 +7019,17 @@ namespace boost { namespace parser {
     template<typename Expected, typename AttributeType>
     struct char_parser
     {
-        constexpr char_parser() {}
+#if BOOST_PARSER_USE_CONCEPTS
+        constexpr char_parser()
+            requires std::default_initializable<Expected>
+        {}
+#else
+        constexpr char_parser(
+            int **** = std::enable_if_t<
+                std::is_default_constructible_v<Expected>,
+                int ****>{})
+        {}
+#endif
         constexpr char_parser(Expected expected) : expected_(expected) {}
 
         template<typename T>
@@ -7668,7 +7678,24 @@ namespace boost { namespace parser {
     template<typename Quotes, typename Escapes, typename CharParser>
     struct quoted_string_parser
     {
-        constexpr quoted_string_parser() : chs_(), ch_('"') {}
+#if BOOST_PARSER_USE_CONCEPTS
+        constexpr quoted_string_parser()
+            requires std::default_initializable<Quotes> &&
+                         std::default_initializable<Escapes> &&
+                         std::default_initializable<
+                             parser_interface<CharParser>>
+            : chs_(), ch_('"')
+        {}
+#else
+        constexpr quoted_string_parser(
+            int **** = std::enable_if_t<
+                (std::is_default_constructible_v<Quotes> &&
+                 std::is_default_constructible_v<Escapes> &&
+                 std::is_default_constructible_v<parser_interface<CharParser>>),
+                int ****>{}) :
+            chs_(), ch_('"')
+        {}
+#endif
 
 #if BOOST_PARSER_USE_CONCEPTS
         template<parsable_range_like R>
@@ -8299,7 +8326,17 @@ namespace boost { namespace parser {
         static_assert(1 <= MinDigits);
         static_assert(MaxDigits == -1 || MinDigits <= MaxDigits);
 
-        constexpr uint_parser() {}
+#if BOOST_PARSER_USE_CONCEPTS
+        constexpr uint_parser()
+            requires std::default_initializable<Expected>
+        {}
+#else
+        constexpr uint_parser(
+            int **** = std::enable_if_t<
+                std::is_default_constructible_v<Expected>,
+                int ****>{})
+        {}
+#endif
         explicit constexpr uint_parser(Expected expected) : expected_(expected)
         {}
 
@@ -8442,7 +8479,17 @@ namespace boost { namespace parser {
         static_assert(1 <= MinDigits);
         static_assert(MaxDigits == -1 || MinDigits <= MaxDigits);
 
-        constexpr int_parser() {}
+#if BOOST_PARSER_USE_CONCEPTS
+        constexpr int_parser()
+            requires std::default_initializable<Expected>
+        {}
+#else
+        constexpr int_parser(
+            int **** = std::enable_if_t<
+                std::is_default_constructible_v<Expected>,
+                int ****>{})
+        {}
+#endif
         explicit constexpr int_parser(Expected expected) : expected_(expected)
         {}
 
@@ -8665,7 +8712,19 @@ namespace boost { namespace parser {
     template<typename SwitchValue, typename OrParser>
     struct switch_parser
     {
-        constexpr switch_parser() {}
+#if BOOST_PARSER_USE_CONCEPTS
+        constexpr switch_parser()
+            requires std::default_initializable<SwitchValue> &&
+                     std::default_initializable<OrParser>
+        {}
+#else
+        constexpr switch_parser(
+            int **** = std::enable_if_t<
+                (std::is_default_constructible_v<SwitchValue> &&
+                 std::is_default_constructible_v<OrParser>),
+                int ****>{})
+        {}
+#endif
         constexpr switch_parser(SwitchValue switch_value) : switch_value_(switch_value) {}
         constexpr switch_parser(SwitchValue switch_value, OrParser or_parser) :
             switch_value_(switch_value), or_parser_(or_parser)

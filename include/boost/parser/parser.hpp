@@ -7024,10 +7024,11 @@ namespace boost { namespace parser {
             requires std::default_initializable<Expected>
         {}
 #else
-        constexpr char_parser(
-            int **** = std::enable_if_t<
-                std::is_default_constructible_v<Expected>,
-                int ****>{})
+        template<
+            typename T = Expected,
+            typename Enable =
+                std::enable_if_t<std::is_default_constructible_v<T>>>
+        constexpr char_parser()
         {}
 #endif
         constexpr char_parser(Expected expected) : expected_(expected) {}
@@ -7687,13 +7688,13 @@ namespace boost { namespace parser {
             : chs_(), ch_('"')
         {}
 #else
-        constexpr quoted_string_parser(
-            int **** = std::enable_if_t<
-                (std::is_default_constructible_v<Quotes> &&
-                 std::is_default_constructible_v<Escapes> &&
-                 std::is_default_constructible_v<parser_interface<CharParser>>),
-                int ****>{}) :
-            chs_(), ch_('"')
+        template<
+            typename T = Quotes,
+            typename Enable = std::enable_if_t<
+                std::is_default_constructible_v<T> &&
+                std::is_default_constructible_v<Escapes> &&
+                std::is_default_constructible_v<parser_interface<CharParser>>>>
+        constexpr quoted_string_parser() : chs_(), ch_('"')
         {}
 #endif
 
@@ -8331,10 +8332,11 @@ namespace boost { namespace parser {
             requires std::default_initializable<Expected>
         {}
 #else
-        constexpr uint_parser(
-            int **** = std::enable_if_t<
-                std::is_default_constructible_v<Expected>,
-                int ****>{})
+        template<
+            typename U = Expected,
+            typename Enable =
+                std::enable_if_t<std::is_default_constructible_v<U>>>
+        constexpr uint_parser()
         {}
 #endif
         explicit constexpr uint_parser(Expected expected) : expected_(expected)
@@ -8484,10 +8486,11 @@ namespace boost { namespace parser {
             requires std::default_initializable<Expected>
         {}
 #else
-        constexpr int_parser(
-            int **** = std::enable_if_t<
-                std::is_default_constructible_v<Expected>,
-                int ****>{})
+        template<
+            typename U = Expected,
+            typename Enable =
+                std::enable_if_t<std::is_default_constructible_v<U>>>
+        constexpr int_parser()
         {}
 #endif
         explicit constexpr int_parser(Expected expected) : expected_(expected)
@@ -8718,11 +8721,12 @@ namespace boost { namespace parser {
                      std::default_initializable<OrParser>
         {}
 #else
-        constexpr switch_parser(
-            int **** = std::enable_if_t<
-                (std::is_default_constructible_v<SwitchValue> &&
-                 std::is_default_constructible_v<OrParser>),
-                int ****>{})
+        template<
+            typename T = SwitchValue,
+            typename Enable = std::enable_if_t<
+                std::is_default_constructible_v<T> &&
+                std::is_default_constructible_v<OrParser>>>
+        constexpr switch_parser()
         {}
 #endif
         constexpr switch_parser(SwitchValue switch_value) : switch_value_(switch_value) {}

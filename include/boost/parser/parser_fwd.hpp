@@ -110,8 +110,8 @@ namespace boost { namespace parser {
             typename Sentinel,
             typename ErrorHandler>
         inline auto make_context(
-            Iter first,
-            Sentinel last,
+            Iter const & first,
+            Sentinel const & last,
             bool & success,
             int & indent,
             ErrorHandler const & error_handler,

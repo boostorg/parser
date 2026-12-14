@@ -2774,7 +2774,7 @@ namespace boost::parser::detail { namespace text {
 #else
             std::enable_if_t<is_forward<I>, utf_iterator>
 #endif
-            lhs, utf_iterator rhs)
+            const & lhs, utf_iterator const & rhs)
 #if BOOST_PARSER_DETAIL_TEXT_USE_CONCEPTS
             requires std::forward_iterator<I> || requires(I i) { i == i; }
 #endif
@@ -2803,11 +2803,13 @@ namespace boost::parser::detail { namespace text {
 
 #if !defined(__cpp_impl_three_way_comparison)
         friend BOOST_PARSER_CONSTEXPR bool operator!=(
-            std::enable_if_t<is_forward<I>, utf_iterator> lhs, utf_iterator rhs)
+            std::enable_if_t<is_forward<I>, utf_iterator> const & lhs,
+            utf_iterator const & rhs)
         { return !(lhs == rhs); }
 #endif
 
-        friend constexpr bool operator==(utf_iterator lhs, S rhs)
+        friend constexpr bool
+        operator==(utf_iterator const & lhs, S const & rhs)
         {
             if constexpr (
 #if BOOST_PARSER_DETAIL_TEXT_USE_CONCEPTS
@@ -2823,7 +2825,8 @@ namespace boost::parser::detail { namespace text {
         }
 
 #if !defined(__cpp_impl_three_way_comparison)
-        friend BOOST_PARSER_CONSTEXPR bool operator!=(utf_iterator lhs, S rhs)
+        friend BOOST_PARSER_CONSTEXPR bool
+        operator!=(utf_iterator const & lhs, S const & rhs)
         { return !(lhs == rhs); }
 #endif
 
@@ -3233,7 +3236,7 @@ namespace boost::parser::detail { namespace text {
             return first_and_curr_.first;
         }
         constexpr I & curr() { return first_and_curr_.curr; }
-        constexpr I curr() const { return first_and_curr_.curr; }
+        constexpr I const & curr() const { return first_and_curr_.curr; }
 
         std::array<value_type, 4 / static_cast<int>(ToFormat)> buf_ = {};
 

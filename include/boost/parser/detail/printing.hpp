@@ -681,7 +681,7 @@ namespace boost { namespace parser { namespace detail {
     auto scoped_trace(
         Parser const & parser,
         Iter & first,
-        Sentinel last,
+        Sentinel const & last,
         Context const & context,
         flags f,
         Attribute const & attr)

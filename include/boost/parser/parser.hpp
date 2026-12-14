@@ -524,8 +524,8 @@ namespace boost { namespace parser {
             parse_context(
                 std::bool_constant<DoTrace>,
                 std::bool_constant<UseCallbacks>,
-                I & first,
-                S last,
+                I const & first,
+                S const & last,
                 bool & success,
                 int & indent,
                 ErrorHandler const & error_handler,
@@ -547,8 +547,8 @@ namespace boost { namespace parser {
             parse_context(
                 std::bool_constant<DoTrace>,
                 std::bool_constant<UseCallbacks>,
-                I & first,
-                S last,
+                I const & first,
+                S const & last,
                 bool & success,
                 int & indent,
                 ErrorHandler const & error_handler,
@@ -565,8 +565,8 @@ namespace boost { namespace parser {
             parse_context(
                 std::bool_constant<DoTrace>,
                 std::bool_constant<UseCallbacks>,
-                I & first,
-                S last,
+                I const & first,
+                S const & last,
                 bool & success,
                 int & indent,
                 ErrorHandler const & error_handler,
@@ -851,8 +851,8 @@ namespace boost { namespace parser {
             typename Sentinel,
             typename ErrorHandler>
         auto make_context(
-            Iter first,
-            Sentinel last,
+            Iter const & first,
+            Sentinel const & last,
             bool & success,
             int & indent,
             ErrorHandler const & error_handler,
@@ -881,8 +881,8 @@ namespace boost { namespace parser {
             typename Sentinel,
             typename ErrorHandler>
         auto make_context(
-            Iter first,
-            Sentinel last,
+            Iter const & first,
+            Sentinel const & last,
             bool & success,
             int & indent,
             ErrorHandler const & error_handler,
@@ -909,8 +909,8 @@ namespace boost { namespace parser {
             typename ErrorHandler,
             typename GlobalState>
         auto make_context(
-            Iter first,
-            Sentinel last,
+            Iter const & first,
+            Sentinel const & last,
             bool & success,
             int & indent,
             ErrorHandler const & error_handler,
@@ -940,8 +940,8 @@ namespace boost { namespace parser {
             typename ErrorHandler,
             typename Callbacks>
         auto make_context(
-            Iter first,
-            Sentinel last,
+            Iter const & first,
+            Sentinel const & last,
             bool & success,
             int & indent,
             ErrorHandler const & error_handler,
@@ -974,8 +974,8 @@ namespace boost { namespace parser {
             typename Callbacks,
             typename GlobalState>
         auto make_context(
-            Iter first,
-            Sentinel last,
+            Iter const & first,
+            Sentinel const & last,
             bool & success,
             int & indent,
             ErrorHandler const & error_handler,
@@ -1474,7 +1474,7 @@ namespace boost { namespace parser {
         }
 
         template<typename Container, typename I>
-        void insert(Container & c, I first, I last)
+        void insert(Container & c, I const & first, I const & last)
         {
             std::for_each(first, last, [&](auto && x) {
                 using type = decltype(x);
@@ -1529,7 +1529,11 @@ namespace boost { namespace parser {
         inline void append(nope &, nope &&, bool) {}
 
         template<typename Container, typename Iter, typename Sentinel>
-        void append(Container & c, Iter first, Sentinel last, bool gen_attrs)
+        void append(
+            Container & c,
+            Iter const & first,
+            Sentinel const & last,
+            bool gen_attrs)
         {
             if (!gen_attrs)
                 return;
@@ -1547,8 +1551,8 @@ namespace boost { namespace parser {
         template<typename Container, typename Iter, typename Sentinel>
         void append(
             std::optional<Container> & c,
-            Iter first,
-            Sentinel last,
+            Iter const & first,
+            Sentinel const & last,
             bool gen_attrs)
         {
             if (!gen_attrs)
@@ -1559,7 +1563,8 @@ namespace boost { namespace parser {
         }
 
         template<typename Iter, typename Sentinel>
-        void append(nope &, Iter first, Sentinel last, bool gen_attrs)
+        void append(
+            nope &, Iter const & first, Sentinel const & last, bool gen_attrs)
         {}
 
         constexpr inline flags default_flags()
@@ -1620,7 +1625,7 @@ namespace boost { namespace parser {
                 typename SkipParser>
             nope operator()(
                 Iter & first,
-                Sentinel last,
+                Sentinel const & last,
                 Context const & context,
                 SkipParser const & skip,
                 flags flags,
@@ -1637,7 +1642,7 @@ namespace boost { namespace parser {
                 typename Attribute>
             void operator()(
                 Iter & first,
-                Sentinel last,
+                Sentinel const & last,
                 Context const & context,
                 SkipParser const & skip,
                 flags flags,
@@ -1647,13 +1652,19 @@ namespace boost { namespace parser {
         };
 
         template<typename Iter, typename Sentinel>
-        void
-        skip(Iter & first, Sentinel last, null_parser const & skip_, flags f)
+        void skip(
+            Iter & first,
+            Sentinel const & last,
+            null_parser const & skip_,
+            flags f)
         {}
 
         template<typename Iter, typename Sentinel, typename SkipParser>
-        void
-        skip(Iter & first, Sentinel last, SkipParser const & skip_, flags f)
+        void skip(
+            Iter & first,
+            Sentinel const & last,
+            SkipParser const & skip_,
+            flags f)
         {
             if (!detail::use_skip(f))
                 return;
@@ -1704,7 +1715,7 @@ namespace boost { namespace parser {
                                   char32_t>
         {
             no_case_iter() : it_(), last_(), idx_(0), last_idx_() {}
-            no_case_iter(I it, S last) :
+            no_case_iter(I const & it, S const & last) :
                 it_(it), last_(last), idx_(0), last_idx_(0)
             {
                 fold();
@@ -1721,11 +1732,13 @@ namespace boost { namespace parser {
                 return *this;
             }
             I base() const { return it_; }
-            friend bool operator==(no_case_iter lhs, S rhs) noexcept
+            friend bool
+            operator==(no_case_iter const & lhs, S const & rhs) noexcept
             {
                 return lhs.it_ == rhs;
             }
-            friend bool operator==(no_case_iter lhs, no_case_iter rhs) noexcept
+            friend bool operator==(
+                no_case_iter const & lhs, no_case_iter const & rhs) noexcept
             {
                 return lhs.it_ == rhs.it_ && lhs.idx_ == rhs.idx_;
             }
@@ -2288,7 +2301,7 @@ namespace boost { namespace parser {
         void apply_parser(
             Parser const & parser,
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             flags flags,
@@ -2321,7 +2334,7 @@ namespace boost { namespace parser {
         void apply_parser(
             Parser const & parser,
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             flags flags,
@@ -2343,7 +2356,7 @@ namespace boost { namespace parser {
         void apply_parser(
             Parser const & parser,
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             flags flags,
@@ -2365,7 +2378,7 @@ namespace boost { namespace parser {
         void apply_parser(
             Parser const & parser,
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             flags flags,
@@ -2434,7 +2447,7 @@ namespace boost { namespace parser {
             typename ErrorHandler>
         bool parse_impl(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Parser const & parser,
             ErrorHandler const & error_handler,
             Attr & attr)
@@ -2487,7 +2500,7 @@ namespace boost { namespace parser {
             typename ErrorHandler>
         auto parse_impl(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Parser const & parser,
             ErrorHandler const & error_handler)
         {
@@ -2543,7 +2556,7 @@ namespace boost { namespace parser {
             typename Callbacks>
         bool callback_parse_impl(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Parser const & parser,
             ErrorHandler const & error_handler,
             Callbacks const & callbacks)
@@ -2598,7 +2611,7 @@ namespace boost { namespace parser {
             typename ErrorHandler>
         bool skip_parse_impl(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Parser const & parser,
             SkipParser const & skip,
             ErrorHandler const & error_handler,
@@ -2648,7 +2661,7 @@ namespace boost { namespace parser {
             typename ErrorHandler>
         auto skip_parse_impl(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Parser const & parser,
             SkipParser const & skip,
             ErrorHandler const & error_handler)
@@ -2703,7 +2716,7 @@ namespace boost { namespace parser {
             typename Callbacks>
         bool callback_skip_parse_impl(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Parser const & parser,
             SkipParser const & skip,
             ErrorHandler const & error_handler,
@@ -2810,9 +2823,9 @@ namespace boost { namespace parser {
             typename Pred>
         std::pair<Iter1, Iter2> mismatch(
             Iter1 first1,
-            Sentinel1 last1,
+            Sentinel1 const & last1,
             Iter2 first2,
-            Sentinel2 last2,
+            Sentinel2 const & last2,
             Pred pred)
         {
             std::pair<Iter1, Iter2> retval{first1, first2};
@@ -2830,10 +2843,10 @@ namespace boost { namespace parser {
             typename Iter2,
             typename Sentinel2>
         std::pair<Iter1, Iter2> no_case_aware_string_mismatch(
-            Iter1 first1,
-            Sentinel1 last1,
-            Iter2 first2,
-            Sentinel2 last2,
+            Iter1 const & first1,
+            Sentinel1 const & last1,
+            Iter2 const & first2,
+            Sentinel2 const & last2,
             bool no_case)
         {
             if (no_case) {
@@ -2851,9 +2864,9 @@ namespace boost { namespace parser {
 
         template<typename I, typename S, typename ErrorHandler, typename T>
         T if_full_parse(
-            I initial_first,
+            I const & initial_first,
             I & first,
-            S last,
+            S const & last,
             ErrorHandler const & error_handler,
             T retval)
         {
@@ -3161,7 +3174,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         auto call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -3182,7 +3195,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -3254,7 +3267,7 @@ namespace boost { namespace parser {
 
                 for (int64_t end = detail::resolve(context, min_); count != end;
                      ++count) {
-                    if (!iteration(first, [&](auto prev_first) {
+                    if (!iteration(first, [&](auto const & prev_first) {
                             detail::assign(retval, Attribute());
                         })) {
                         return;
@@ -3269,7 +3282,7 @@ namespace boost { namespace parser {
                     !detail::is_unconditional_eps<Parser>{} || end < Inf);
 
                 for (; count != end; ++count) {
-                    if (!iteration(first, [&](auto prev_first) {
+                    if (!iteration(first, [&](auto const & prev_first) {
                             success = true;
                             first = prev_first;
                         })) {
@@ -3325,7 +3338,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         auto call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -3348,7 +3361,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -3432,7 +3445,7 @@ namespace boost { namespace parser {
             }
 
             Iter & first_;
-            Sentinel last_;
+            Sentinel const & last_;
             Context const & context_;
             SkipParser const & skip_;
             detail::flags flags_;
@@ -3448,7 +3461,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         auto call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -3513,7 +3526,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -3618,7 +3631,7 @@ namespace boost { namespace parser {
             }
 
             Iter & first_;
-            Sentinel last_;
+            Sentinel const & last_;
             Context const & context_;
             SkipParser const & skip_;
             detail::flags flags_;
@@ -3634,7 +3647,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         auto call(
             Iter & first_,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -3679,7 +3692,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first_,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -3784,7 +3797,7 @@ namespace boost { namespace parser {
             int... Is>
         void call_impl(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -3880,7 +3893,7 @@ namespace boost { namespace parser {
         {
             dummy_use_parser_t(
                 Iter & first,
-                Sentinel last,
+                Sentinel const & last,
                 Context const & context,
                 SkipParser const & skip,
                 detail::flags flags,
@@ -3904,7 +3917,7 @@ namespace boost { namespace parser {
                     success_);
             }
             Iter & first_;
-            Sentinel last_;
+            Sentinel const & last_;
             Context const & context_;
             SkipParser const & skip_;
             detail::flags flags_;
@@ -4236,7 +4249,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         auto make_temp_result(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -4302,7 +4315,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         auto call(
             Iter & first_,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -4362,7 +4375,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first_,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -4480,7 +4493,7 @@ namespace boost { namespace parser {
             typename Merged>
         void call_impl(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -4497,7 +4510,7 @@ namespace boost { namespace parser {
                 "");
 
             auto use_parser = [&first,
-                               last,
+                               &last,
                                &context,
                                &skip,
                                flags_ = flags,
@@ -4705,7 +4718,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         detail::nope call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -4724,7 +4737,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -4793,7 +4806,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         auto call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -4819,7 +4832,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -4851,7 +4864,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         detail::nope call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -4880,7 +4893,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -4914,7 +4927,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         BOOST_PARSER_SUBRANGE<Iter> call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -4933,7 +4946,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -4972,7 +4985,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         auto call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -5000,7 +5013,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -5057,7 +5070,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         auto call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -5078,7 +5091,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -5113,7 +5126,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         auto call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context_,
             SkipParser const & skip,
             detail::flags flags,
@@ -5137,7 +5150,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context_,
             SkipParser const & skip,
             detail::flags flags,
@@ -5168,7 +5181,7 @@ namespace boost { namespace parser {
             typename SkipParser_>
         auto call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser_ const & skip,
             detail::flags flags,
@@ -5189,7 +5202,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser_ const & skip,
             detail::flags flags,
@@ -5236,7 +5249,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         detail::nope call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -5255,7 +5268,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -5405,7 +5418,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         T call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -5424,7 +5437,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -5490,7 +5503,7 @@ namespace boost { namespace parser {
             attr_type>
         call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -5591,7 +5604,7 @@ namespace boost { namespace parser {
             typename Attribute_>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -6001,7 +6014,7 @@ namespace boost { namespace parser {
             typename SkipParserType>
         auto operator()(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParserType const & skip,
             detail::flags flags,
@@ -6020,7 +6033,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void operator()(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParserType const & skip,
             detail::flags flags,
@@ -6334,7 +6347,7 @@ namespace boost { namespace parser {
     decltype(rule_name_)::parser_type::attr_type parse_rule(                   \
         decltype(rule_name_)::parser_type::tag_type *,                         \
         Iter & first,                                                          \
-        Sentinel last,                                                         \
+        Sentinel const & last,                                                 \
         Context const & context,                                               \
         SkipParser const & skip,                                               \
         boost::parser::detail::flags flags,                                    \
@@ -6370,7 +6383,7 @@ namespace boost { namespace parser {
     void parse_rule(                                                           \
         decltype(rule_name_)::parser_type::tag_type *,                         \
         Iter & first,                                                          \
-        Sentinel last,                                                         \
+        Sentinel const & last,                                                 \
         Context const & context,                                               \
         SkipParser const & skip,                                               \
         boost::parser::detail::flags flags,                                    \
@@ -6826,7 +6839,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         detail::nope call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -6855,7 +6868,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -6909,7 +6922,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         detail::nope call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -6932,7 +6945,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -6965,7 +6978,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         auto call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const &,
             detail::flags flags,
@@ -6986,7 +6999,7 @@ namespace boost { namespace parser {
             typename Attribute_>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -7046,7 +7059,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         auto call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -7065,7 +7078,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -7213,7 +7226,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         auto call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -7232,7 +7245,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -7366,7 +7379,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         auto call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -7385,7 +7398,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -7448,7 +7461,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         auto call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -7467,7 +7480,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -7572,7 +7585,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         std::string call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -7591,7 +7604,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -7755,7 +7768,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         std::string call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -7774,7 +7787,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -8078,7 +8091,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         detail::nope call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -8097,7 +8110,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -8247,7 +8260,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         bool call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -8266,7 +8279,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -8349,7 +8362,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         T call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -8368,7 +8381,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -8503,7 +8516,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         T call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -8522,7 +8535,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -8620,7 +8633,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         T call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -8639,7 +8652,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -8741,7 +8754,7 @@ namespace boost { namespace parser {
             typename SkipParser>
         auto call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -8771,7 +8784,7 @@ namespace boost { namespace parser {
             typename Attribute>
         void call(
             Iter & first,
-            Sentinel last,
+            Sentinel const & last,
             Context const & context,
             SkipParser const & skip,
             detail::flags flags,
@@ -9228,7 +9241,7 @@ namespace boost { namespace parser {
 #endif
     bool prefix_parse(
         I & first,
-        S last,
+        S const & last,
         parser_interface<Parser, GlobalState, ErrorHandler> const & parser,
         Attr & attr,
         trace trace_mode = trace::off)
@@ -9367,7 +9380,7 @@ namespace boost { namespace parser {
 #endif
     auto prefix_parse(
         I & first,
-        S last,
+        S const & last,
         parser_interface<Parser, GlobalState, ErrorHandler> const & parser,
         trace trace_mode = trace::off)
     {
@@ -9478,7 +9491,7 @@ namespace boost { namespace parser {
 #endif
     bool prefix_parse(
         I & first,
-        S last,
+        S const & last,
         parser_interface<Parser, GlobalState, ErrorHandler> const & parser,
         parser_interface<SkipParser> const & skip,
         Attr & attr,
@@ -9620,7 +9633,7 @@ namespace boost { namespace parser {
 #endif
     auto prefix_parse(
         I & first,
-        S last,
+        S const & last,
         parser_interface<Parser, GlobalState, ErrorHandler> const & parser,
         parser_interface<SkipParser> const & skip,
         trace trace_mode = trace::off)
@@ -9737,7 +9750,7 @@ namespace boost { namespace parser {
 #endif
     bool callback_prefix_parse(
         I & first,
-        S last,
+        S const & last,
         parser_interface<Parser, GlobalState, ErrorHandler> const & parser,
         Callbacks const & callbacks,
         trace trace_mode = trace::off)
@@ -9863,7 +9876,7 @@ namespace boost { namespace parser {
 #endif
     bool callback_prefix_parse(
         I & first,
-        S last,
+        S const & last,
         parser_interface<Parser, GlobalState, ErrorHandler> const & parser,
         parser_interface<SkipParser> const & skip,
         Callbacks const & callbacks,

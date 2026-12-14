@@ -265,7 +265,7 @@ namespace boost::parser::detail_spirit_x3 {
         inline static bool
         parse_main(
             Iterator& first
-          , Sentinel last
+          , Sentinel const& last
           , Attribute& attr)
         {
             typedef radix_traits<Radix> radix_check;
@@ -335,7 +335,7 @@ namespace boost::parser::detail_spirit_x3 {
         inline static bool
         parse(
             Iterator& first
-          , Sentinel last
+          , Sentinel const& last
           , unused_type)
         {
             T n = 0; // must calculate value to detect over/underflow
@@ -346,7 +346,7 @@ namespace boost::parser::detail_spirit_x3 {
         inline static bool
         parse(
             Iterator& first
-          , Sentinel last
+          , Sentinel const& last
           , Attribute& attr)
         {
             return parse_main(first, last, attr);
@@ -360,7 +360,7 @@ namespace boost::parser::detail_spirit_x3 {
         inline static bool
         parse_main(
             Iterator& first
-          , Sentinel last
+          , Sentinel const& last
           , Attribute& attr)
         {
             typedef radix_traits<Radix> radix_check;
@@ -445,7 +445,7 @@ namespace boost::parser::detail_spirit_x3 {
         inline static bool
         parse(
             Iterator& first
-          , Sentinel last
+          , Sentinel const& last
           , unused_type)
         {
             T n = 0; // must calculate value to detect over/underflow
@@ -456,7 +456,7 @@ namespace boost::parser::detail_spirit_x3 {
         inline static bool
         parse(
             Iterator& first
-          , Sentinel last
+          , Sentinel const& last
           , Attribute& attr)
         {
             return parse_main(first, last, attr);
@@ -471,7 +471,7 @@ namespace boost::parser::detail_spirit_x3 {
     //  Extract the prefix sign (- or +), return true if a '-' was found
     ///////////////////////////////////////////////////////////////////////////
     template<typename Iterator, typename Sentinel>
-    inline bool extract_sign(Iterator & first, Sentinel last)
+    inline bool extract_sign(Iterator & first, Sentinel const & last)
     {
         (void)last;                  // silence unused warnings
         BOOST_PARSER_DEBUG_ASSERT(first != last); // precondition
@@ -499,7 +499,7 @@ namespace boost::parser::detail_spirit_x3 {
             "Error Unsupported Radix");
 
         template <typename Iterator, typename Sentinel>
-        inline static bool call(Iterator& first, Sentinel last, T& attr)
+        inline static bool call(Iterator& first, Sentinel const& last, T& attr)
         {
             if (first == last)
                 return false;
@@ -535,7 +535,7 @@ namespace boost::parser::detail_spirit_x3 {
             "Error Unsupported Radix");
 
         template <typename Iterator, typename Sentinel>
-        inline static bool call(Iterator& first, Sentinel last, T& attr)
+        inline static bool call(Iterator& first, Sentinel const& last, T& attr)
         {
             if (first == last)
                 return false;
@@ -674,7 +674,7 @@ namespace boost::parser::detail_spirit_x3 {
     {
         template <typename Iterator, typename Sentinel, typename Attribute>
         static bool
-        parse(Iterator& first, Sentinel last, Attribute& attr,
+        parse(Iterator& first, Sentinel const& last, Attribute& attr,
             RealPolicies const& p)
         {
             if (first == last)
@@ -1025,7 +1025,7 @@ namespace boost::parser::detail::numeric {
             typename I,
             typename S,
             typename T>
-        bool parse_int(I & first, S last, T & attr)
+        bool parse_int(I & first, S const & last, T & attr)
         {
             if constexpr (use_charconv_int<MinDigits, MaxDigits, I, S>) {
 #if defined(BOOST_PARSER_HAVE_CHARCONV)
@@ -1062,7 +1062,7 @@ namespace boost::parser::detail::numeric {
 #endif
 
         template<typename I, typename S, typename T>
-        bool parse_real(I & first, S last, T & attr)
+        bool parse_real(I & first, S const & last, T & attr)
         {
             if constexpr (use_charconv_real<I, S>) {
 #if defined(BOOST_PARSER_HAVE_CHARCONV)

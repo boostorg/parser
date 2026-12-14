@@ -3946,9 +3946,9 @@ First, let's look at the template and function parameters.
   responsibility of `call()` to advance `first` if and only if the parse
   succeeds.
 
-* `Sentinel last` is the sentinel.  If the parse has not yet succeeded within
-  `call()`, and `first == last` is `true`, `call()` must fail (by setting
-  `bool & success` to `false`).
+* `Sentinel const & last` is the sentinel.  If the parse has not yet succeeded
+  within `call()`, and `first == last` is `true`, `call()` must fail (by
+  setting `bool & success` to `false`).
 
 * `Context const & context` is the parse context.  It will be some
   specialization of `detail::parse_context`.  The context is used in any call

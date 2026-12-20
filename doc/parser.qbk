@@ -38,6 +38,7 @@
 [import ../example/parsing_into_a_struct.cpp]
 [import ../example/parsing_into_a_class.cpp]
 [import ../example/struct_rule.cpp]
+[import ../example/expression_tree.cpp]
 [import ../example/user_error_handler.cpp]
 [import ../test/parser.cpp]
 [import ../test/parser_rule.cpp]

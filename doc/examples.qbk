@@ -5,6 +5,25 @@
 
 [section Extended Examples]
 
+[section Operator Precedence]
+
+Why does `2 + 3 * 4` group as `2 + (3 * 4)`?  The `product` parser consumes
+the entire `3 * 4` before `expr` looks for another addition or subtraction.
+Parentheses let us start a new expression inside an operand, so in
+`(2 + 3) * 4` the entire sum becomes the first operand of the product.
+Each operand can have one unary sign.
+
+The rule attributes build the tree without semantic actions.  An operand
+holds either an unsigned integer or a nested expression in a `std::variant`.
+The first term gets an implicit `+` from `bp::attr('+')`, so it has the same
+type as every following term.  Boost.Parser combines `first_term >> *next_term`
+into a single `std::vector<term>`.  The printer walks each sequence from left
+to right, so `8 - 3 - 1` prints as `((8-3)-1)`.
+
+[expression_tree_example]
+
+[endsect]
+
 [section Parsing JSON]
 
 This is a conforming JSON parser.  It passes all the required tests in the
